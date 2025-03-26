@@ -5,6 +5,8 @@ terraform {
     aws = {
       source  = "hashicorp/aws"
       version = ">= 4.0.0"
+      configuration_aliases = [ aws.primary, aws.backup_region ]
     }
   }
 }
+

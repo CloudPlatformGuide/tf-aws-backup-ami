@@ -1,22 +1,12 @@
-################################################################################
-# Providers
-################################################################################
-
-# Default provider for primary region resources
-provider "aws" {
-  alias = "primary"
-}
-
-# Provider for backup vault region (if different from primary)
-provider "aws" {
-  alias  = "backup_region"
-  region = var.backup_vault_region
-}
 
 ################################################################################
 # AWS Backup Vault
 ################################################################################
 
+## If cross-region backup is enabled, create a backup vault in the specified region
+## Otherwise, create a backup vault in the primary region
+
+## Note: The backup vault in the primary region is created using the default provider
 resource "aws_backup_vault" "ami_vault_primary" {
   count = local.use_cross_region ? 0 : 1
   
@@ -28,6 +18,8 @@ resource "aws_backup_vault" "ami_vault_primary" {
   }
 }
 
+## If cross-region backup is enabled, create a backup vault in the specified region
+## Note: The backup vault in the cross-region is created using the backup_region provider
 resource "aws_backup_vault" "ami_vault_cross_region" {
   count = local.use_cross_region ? 1 : 0
   
@@ -48,20 +40,24 @@ resource "aws_backup_plan" "ami_backup_plan" {
   provider = aws.primary
   name     = var.backup_plan_name
 
-  rule {
-    rule_name         = "ami-backup-rule"
-    target_vault_name = local.use_cross_region ? aws_backup_vault.ami_vault_cross_region[0].name : aws_backup_vault.ami_vault_primary[0].name
-    schedule          = var.backup_schedule
+   dynamic "rule" {
+    for_each = local.enabled_rules
     
-    lifecycle {
-      delete_after = var.retention_days
-    }
-
-    dynamic "copy_action" {
-      for_each = local.use_cross_region ? [1] : []
+    content {
+      rule_name         = rule.value.rule_name
+      target_vault_name = local.use_cross_region ? aws_backup_vault.ami_vault_cross_region[0].name : aws_backup_vault.ami_vault_primary[0].name
+      schedule          = rule.value.schedule
       
-      content {
-        destination_vault_arn = aws_backup_vault.ami_vault_cross_region[0].arn
+      lifecycle {
+        delete_after = rule.value.retention_days
+      }
+
+      dynamic "copy_action" {
+        for_each = local.use_cross_region ? [1] : []
+        
+        content {
+          destination_vault_arn = aws_backup_vault.ami_vault_cross_region[0].arn
+        }
       }
     }
   }
@@ -77,7 +73,7 @@ resource "aws_backup_plan" "ami_backup_plan" {
 
 resource "aws_backup_selection" "ami_selection" {
   provider     = aws.primary
-  name         = "ami-backup-selection"
+  name         = "${var.prefix}-ami-backup-selection"
   iam_role_arn = aws_iam_role.backup_role.arn
   plan_id      = aws_backup_plan.ami_backup_plan.id
 
@@ -94,7 +90,7 @@ resource "aws_backup_selection" "ami_selection" {
 
 resource "aws_iam_role" "backup_role" {
   provider = aws.primary
-  name     = "aws-backup-ami-role"
+  name     = "${var.prefix}-aws-backup-ami-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -118,7 +114,7 @@ resource "aws_iam_role_policy_attachment" "backup_policy" {
 
 resource "aws_iam_role_policy" "ami_backup_policy" {
   provider = aws.primary
-  name     = "ami-backup-policy"
+  name     = "${var.prefix}-ami-backup-policy"
   role     = aws_iam_role.backup_role.id
   policy   = jsonencode({
     Version = "2012-10-17"
@@ -156,7 +152,7 @@ resource "aws_iam_role_policy" "ami_backup_policy" {
 resource "aws_iam_role_policy" "cross_region_backup_policy" {
   count    = local.use_cross_region ? 1 : 0
   provider = aws.primary
-  name     = "cross-region-backup-policy"
+  name     = "${var.prefix}-cross-region-backup-policy"
   role     = aws_iam_role.backup_role.id
   policy   = jsonencode({
     Version = "2012-10-17"
