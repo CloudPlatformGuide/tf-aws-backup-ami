@@ -36,37 +36,43 @@ variable "yearly_retention_days" {
 variable "hourly_schedule" {
   description = "CRON expression for hourly backup schedule"
   type        = string
-  default     = "cron(0 * * * ? *)" # Default: At the top of every hour
+  default     = "cron(0 0/1 ? * * *)" # Default: At the top of every hour
 }
 
 variable "daily_schedule" {
   description = "CRON expression for daily backup schedule"
   type        = string
-  default     = "cron(0 1 * * ? *)" # Default: 1 AM daily
+  default     = "cron(0 1 ? * * *)" # Default: 1 AM daily (1:00 AM Eastern Daylight Time  =  5:00 AM (5:00) UTC)
 }
 
 variable "weekly_schedule" {
   description = "CRON expression for weekly backup schedule"
   type        = string
-  default     = "cron(0 2 ? * SAT *)" # Default: 2 AM every Saturday
+  default     = "cron(0 2 ? * SAT *)" # Default: 2 AM every Saturday (2:00 AM (2:00) Eastern Daylight Time =  6:00 AM (6:00) UTC)   
 }
 
 variable "monthly_schedule" {
   description = "CRON expression for monthly backup schedule"
   type        = string
-  default     = "cron(0 3 1 * ? *)" # Default: 3 AM on the 1st of each month
+  default     = "cron(0 3 1 * ? *)" # Default: 3 AM on the 1st of each month (3:00 AM (3:00) Eastern Daylight Time =  7:00 AM (7:00) UTC)
 }
 
 variable "yearly_schedule" {
   description = "CRON expression for yearly backup schedule"
   type        = string
-  default     = "cron(0 4 1 1 ? *)" # Default: 4 AM on January 1st
+  default     = "cron(0 4 1 1 ? *)" # Default: 4 AM on January 1st of each year (4:00 AM (4:00) Eastern Daylight Time =  8:00 AM (8:00) UTC)
 }
 
 variable "target_tag_key" {
   description = "Tag key to identify resources for backup"
   type        = string
   default     = "RRMS-Backup"
+}
+
+variable "additional_recovery_point_tags" {
+  description = "Additional tags to apply to recovery points"
+  type        = map(string)
+  default     = {}
 }
 
 variable "target_tag_value" {
@@ -105,6 +111,12 @@ variable "copy_tags" {
   default     = true
 }
 
+variable "time_zone" {
+  description = "Time zone for backup schedule (default is EST): See: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones"
+  type        = string
+  default     = "EST"
+}
+
 variable "backup_plan_name" {
   description = "Name for the backup plan"
   type        = string
@@ -117,48 +129,59 @@ variable "prefix" {
   default     = "RRMS"
 }
 
+variable "module_version" {
+  description = "Version of the module, this should match the version in the module source path (i.e. ref=v1.2.3)"
+  type        = string
+  default     = null
+}
+
 locals {
   # Determine which provider to use based on whether cross-region backup is enabled
   use_cross_region = var.enable_cross_region_backup && var.backup_vault_region != null
-    # Rule configurations
+  # Rule configurations
   backup_rules = {
-        hourly = {
-      enabled           = var.hourly_retention_days > 0
-      rule_name         = "hourly-ami-backup-rule"
-      schedule          = var.hourly_schedule
-      retention_days    = var.hourly_retention_days
+    hourly = {
+      enabled        = var.hourly_retention_days > 0
+      rule_name      = "hourly-ami-backup-rule"
+      schedule       = var.hourly_schedule
+      retention_days = var.hourly_retention_days
+      schedule_expression_timezone = var.time_zone
     },
     daily = {
-      enabled           = var.daily_retention_days > 0
-      rule_name         = "daily-ami-backup-rule"
-      schedule          = var.daily_schedule
-      retention_days    = var.daily_retention_days
+      enabled        = var.daily_retention_days > 0
+      rule_name      = "daily-ami-backup-rule"
+      schedule       = var.daily_schedule
+      retention_days = var.daily_retention_days
+      schedule_expression_timezone = var.time_zone
     },
     weekly = {
-      enabled           = var.weekly_retention_days > 0
-      rule_name         = "weekly-ami-backup-rule" 
-      schedule          = var.weekly_schedule
-      retention_days    = var.weekly_retention_days
+      enabled        = var.weekly_retention_days > 0
+      rule_name      = "weekly-ami-backup-rule"
+      schedule       = var.weekly_schedule
+      retention_days = var.weekly_retention_days
+      schedule_expression_timezone = var.time_zone
     },
     monthly = {
-      enabled           = var.monthly_retention_days > 0
-      rule_name         = "monthly-ami-backup-rule"
-      schedule          = var.monthly_schedule
-      retention_days    = var.monthly_retention_days
+      enabled        = var.monthly_retention_days > 0
+      rule_name      = "monthly-ami-backup-rule"
+      schedule       = var.monthly_schedule
+      retention_days = var.monthly_retention_days
+      schedule_expression_timezone = var.time_zone
     },
     yearly = {
-      enabled           = var.yearly_retention_days > 0
-      rule_name         = "yearly-ami-backup-rule"
-      schedule          = var.yearly_schedule
-      retention_days    = var.yearly_retention_days
+      enabled        = var.yearly_retention_days > 0
+      rule_name      = "yearly-ami-backup-rule"
+      schedule       = var.yearly_schedule
+      retention_days = var.yearly_retention_days
+      schedule_expression_timezone = var.time_zone
     }
   }
-  
+
   # Filter out disabled rules
   enabled_rules = {
     for k, v in local.backup_rules : k => v if v.enabled
   }
-  
+
 
 }
 

@@ -1,3 +1,6 @@
 .terraform*
 *.tfstate*
 *.pem
+.$AWS-Backup-Diagram.drawio.bkp
+.$AWS-Backup-Diagram.drawio.dtmp
+.DS_Store

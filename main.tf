@@ -9,10 +9,10 @@
 ## Note: The backup vault in the primary region is created using the default provider
 resource "aws_backup_vault" "ami_vault_primary" {
   count = local.use_cross_region ? 0 : 1
-  
+
   provider = aws.primary
   name     = var.backup_vault_name
-  
+
   tags = {
     Name = var.backup_vault_name
   }
@@ -22,12 +22,12 @@ resource "aws_backup_vault" "ami_vault_primary" {
 ## Note: The backup vault in the cross-region is created using the backup_region provider
 resource "aws_backup_vault" "ami_vault_cross_region" {
   count = local.use_cross_region ? 1 : 0
-  
+
   provider = aws.backup_region
   name     = var.backup_vault_name
-  
+
   tags = {
-    Name = var.backup_vault_name
+    Name              = var.backup_vault_name
     CrossRegionBackup = "true"
   }
 }
@@ -40,21 +40,32 @@ resource "aws_backup_plan" "ami_backup_plan" {
   provider = aws.primary
   name     = var.backup_plan_name
 
-   dynamic "rule" {
+  dynamic "rule" {
     for_each = local.enabled_rules
-    
+
     content {
       rule_name         = rule.value.rule_name
       target_vault_name = local.use_cross_region ? aws_backup_vault.ami_vault_cross_region[0].name : aws_backup_vault.ami_vault_primary[0].name
       schedule          = rule.value.schedule
-      
+      schedule_expression_timezone = rule.value.schedule_expression_timezone
+
       lifecycle {
         delete_after = rule.value.retention_days
       }
 
+      recovery_point_tags =  merge({
+        iac_module_version = var.module_version
+        backup_rule        = rule.value.rule_name
+        timestamp          = formatdate("YYYY-MM-DD'T'hh:mm:ssZ", timestamp())
+        backup_type        = "ami"
+        created_by         = "rrms-backup-ami"
+      },
+       var.additional_recovery_point_tags
+      )
+
       dynamic "copy_action" {
         for_each = local.use_cross_region ? [1] : []
-        
+
         content {
           destination_vault_arn = aws_backup_vault.ami_vault_cross_region[0].arn
         }
@@ -116,7 +127,7 @@ resource "aws_iam_role_policy" "ami_backup_policy" {
   provider = aws.primary
   name     = "${var.prefix}-ami-backup-policy"
   role     = aws_iam_role.backup_role.id
-  policy   = jsonencode({
+  policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
@@ -154,7 +165,7 @@ resource "aws_iam_role_policy" "cross_region_backup_policy" {
   provider = aws.primary
   name     = "${var.prefix}-cross-region-backup-policy"
   role     = aws_iam_role.backup_role.id
-  policy   = jsonencode({
+  policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
