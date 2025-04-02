@@ -18,9 +18,9 @@ A Terraform module for creating and managing AWS Backup plans specifically for E
 
 ## Architecture
 
-![AWS Backup AMI Module Architecture](./architecture-diagram.png)
+![AWS Backup AMI Module Architecture](./diagram.png)
 
-## Usage
+## Usage (see examples directory for tested examples)
 
 ### Basic Usage (Same Region)
 
@@ -122,13 +122,13 @@ cron(minutes hours day-of-month month day-of-week year)
 
 The module provides the following default schedules:
 
-| Frequency | Default CRON Expression | Description                             |
-| --------- | ----------------------- | --------------------------------------- |
-| Hourly    | `cron(0 * * * ? *)`     | At minute 0 of every hour               |
-| Daily     | `cron(0 1 * * ? *)`     | At 1:00 AM UTC, every day               |
-| Weekly    | `cron(0 2 ? * SAT *)`   | At 2:00 AM UTC, every Saturday          |
-| Monthly   | `cron(0 3 1 * ? *)`     | At 3:00 AM UTC, on the 1st of the month |
-| Yearly    | `cron(0 4 1 1 ? *)`     | At 4:00 AM UTC, on January 1st          |
+| Frequency | Default CRON Expression | Description                                 |
+| --------- | ----------------------- | ------------------------------------------- |
+| Hourly    | `cron(0 * * * ? *)`     | At minute 0 of every hour                   |
+| Daily     | `cron(0 1 * * ? *)`     | At 1:00 AM EST5EDT, every day               |
+| Weekly    | `cron(0 2 ? * SAT *)`   | At 2:00 AM EST5EDT, every Saturday          |
+| Monthly   | `cron(0 3 1 * ? *)`     | At 3:00 AM EST5EDT, on the 1st of the month |
+| Yearly    | `cron(0 4 1 1 ? *)`     | At 4:00 AM EST5EDT, on January 1st          |
 
 ### Customizing Schedules
 
@@ -139,13 +139,15 @@ module "ami_backups" {
   # ...
 
   # Custom schedules
-  hourly_schedule  = "cron(30 * * * ? *)"     # 30 minutes past every hour
-  daily_schedule   = "cron(0 23 * * ? *)"     # 11:00 PM every day
-  weekly_schedule  = "cron(0 2 ? * SUN *)"    # 2:00 AM every Sunday
-  monthly_schedule = "cron(0 3 15 * ? *)"     # 3:00 AM on the 15th of each month
-  yearly_schedule  = "cron(0 4 1 7 ? *)"      # 4:00 AM on July 1st
-}
+    hourly_schedule  = "cron(30 * * * ? *)"     # 30 minutes past every hour (EST5EDT)
+    daily_schedule   = "cron(0 3 * * ? *)"      # 3:00 AM EST5EDT every day
+    weekly_schedule  = "cron(0 6 ? * SUN *)"    # 6:00 AM EST5EDT every Sunday
+    monthly_schedule = "cron(0 7 15 * ? *)"     # 7:00 AM EST5EDT on the 15th of each month
+    yearly_schedule  = "cron(0 8 1 7 ? *)"      # 8:00 AM EST5EDT on July 1st
+  }
 ```
+
+**Note:**: The timezone for the CRON expression is set to (EST5EDT)[https://en.wikipedia.org/wiki/Eastern_Time_Zone] by default. The timezone variable can be used to set a different timezone (timezone).
 
 ### Disabling Specific Backup Frequencies
 
@@ -164,71 +166,104 @@ module "ami_backups" {
 }
 ```
 
-## Requirements
+<!-- BEGIN_TF_DOCS -->
 
-| Name      | Version  |
-| --------- | -------- |
-| terraform | >= 1.0.0 |
-| aws       | >= 4.0.0 |
+## Diagram:
 
-## Providers
+![Diagram](.config/diagram.png)
 
-| Name              | Version  |
-| ----------------- | -------- |
-| aws.primary       | >= 4.0.0 |
-| aws.backup_region | >= 4.0.0 |
+## Example:
+
+### Cross Region
+
+```hcl
+provider "aws" {
+  alias = "primary"
+  region = "us-east-1"
+
+}
+
+provider "aws" {
+  alias  = "backup_region"
+  region = "us-west-2"
+}
+
+
+module "ami_backups" {
+  source = "../"
+
+  # Provider configuration
+  providers = {
+    aws.primary     = aws.primary
+    aws.backup_region = aws.backup_region
+  }
+
+  # Enable cross-region backup
+  # enable_cross_region_backup = true
+  # backup_vault_region       = "us-west-2"  # Assuming primary is in a different region
+
+}
+```
+
+### Same Region
+
+```hcl
+
+```
 
 ## Inputs
 
-### Backup Schedule Variables
-
-| Name                   | Description                                                    | Type     | Default                 | Required |
-| ---------------------- | -------------------------------------------------------------- | -------- | ----------------------- | :------: |
-| hourly_retention_days  | Number of days to retain hourly backups (set to 0 to disable)  | `number` | `1`                     |    no    |
-| daily_retention_days   | Number of days to retain daily backups (set to 0 to disable)   | `number` | `7`                     |    no    |
-| weekly_retention_days  | Number of days to retain weekly backups (set to 0 to disable)  | `number` | `30`                    |    no    |
-| monthly_retention_days | Number of days to retain monthly backups (set to 0 to disable) | `number` | `90`                    |    no    |
-| yearly_retention_days  | Number of days to retain yearly backups (set to 0 to disable)  | `number` | `365`                   |    no    |
-| hourly_schedule        | CRON expression for hourly backup schedule                     | `string` | `"cron(0 * * * ? *)"`   |    no    |
-| daily_schedule         | CRON expression for daily backup schedule                      | `string` | `"cron(0 1 * * ? *)"`   |    no    |
-| weekly_schedule        | CRON expression for weekly backup schedule                     | `string` | `"cron(0 2 ? * SAT *)"` |    no    |
-| monthly_schedule       | CRON expression for monthly backup schedule                    | `string` | `"cron(0 3 1 * ? *)"`   |    no    |
-| yearly_schedule        | CRON expression for yearly backup schedule                     | `string` | `"cron(0 4 1 1 ? *)"`   |    no    |
-
-### Resource Selection Variables
-
-| Name             | Description                                | Type     | Default    | Required |
-| ---------------- | ------------------------------------------ | -------- | ---------- | :------: |
-| target_tag_key   | Tag key to identify resources for backup   | `string` | `"Backup"` |    no    |
-| target_tag_value | Tag value to identify resources for backup | `string` | `"true"`   |    no    |
-
-### Backup Vault Variables
-
-| Name                       | Description                                           | Type     | Default              | Required |
-| -------------------------- | ----------------------------------------------------- | -------- | -------------------- | :------: |
-| backup_vault_name          | Name of the backup vault                              | `string` | `"ami-backup-vault"` |    no    |
-| backup_vault_region        | Region for the backup vault (for cross-region backup) | `string` | `null`               |    no    |
-| enable_cross_region_backup | Whether to enable cross-region backup                 | `bool`   | `false`              |    no    |
-
-### Other Variables
-
-| Name             | Description                                         | Type     | Default             | Required |
-| ---------------- | --------------------------------------------------- | -------- | ------------------- | :------: |
-| backup_plan_name | Name for the backup plan                            | `string` | `"ami-backup-plan"` |    no    |
-| copy_tags        | Whether to copy tags from source resource to backup | `bool`   | `true`              |    no    |
+| Name                                                                                                                        | Description                                                                                                      | Type          | Default                  | Required |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------ | :------: |
+| <a name="input_additional_recovery_point_tags"></a> [additional_recovery_point_tags](#input_additional_recovery_point_tags) | Additional tags to apply to recovery points                                                                      | `map(string)` | `{}`                     |    no    |
+| <a name="input_backup_plan_name"></a> [backup_plan_name](#input_backup_plan_name)                                           | Name for the backup plan                                                                                         | `string`      | `"RRMS-ami-backup-plan"` |    no    |
+| <a name="input_backup_vault_name"></a> [backup_vault_name](#input_backup_vault_name)                                        | Name of the backup vault                                                                                         | `string`      | `"ami-backup-vault"`     |    no    |
+| <a name="input_backup_vault_region"></a> [backup_vault_region](#input_backup_vault_region)                                  | Region for the backup vault (for cross-region backup)                                                            | `string`      | `null`                   |    no    |
+| <a name="input_copy_tags"></a> [copy_tags](#input_copy_tags)                                                                | Whether to copy tags from source resource to backup                                                              | `bool`        | `true`                   |    no    |
+| <a name="input_daily_retention_days"></a> [daily_retention_days](#input_daily_retention_days)                               | Number of days to retain daily backups (set to 0 to disable)                                                     | `number`      | `7`                      |    no    |
+| <a name="input_daily_schedule"></a> [daily_schedule](#input_daily_schedule)                                                 | CRON expression for daily backup schedule                                                                        | `string`      | `"cron(0 1 ? * * *)"`    |    no    |
+| <a name="input_enable_cross_region_backup"></a> [enable_cross_region_backup](#input_enable_cross_region_backup)             | Whether to enable cross-region backup                                                                            | `bool`        | `false`                  |    no    |
+| <a name="input_hourly_retention_days"></a> [hourly_retention_days](#input_hourly_retention_days)                            | Number of days to retain hourly backups (set to 0 to disable)                                                    | `number`      | `1`                      |    no    |
+| <a name="input_hourly_schedule"></a> [hourly_schedule](#input_hourly_schedule)                                              | CRON expression for hourly backup schedule                                                                       | `string`      | `"cron(0 0/1 ? * * *)"`  |    no    |
+| <a name="input_module_version"></a> [module_version](#input_module_version)                                                 | Version of the module, this should match the version in the module source path (i.e. ref=v1.2.3)                 | `string`      | `null`                   |    no    |
+| <a name="input_monthly_retention_days"></a> [monthly_retention_days](#input_monthly_retention_days)                         | Number of days to retain monthly backups (set to 0 to disable)                                                   | `number`      | `90`                     |    no    |
+| <a name="input_monthly_schedule"></a> [monthly_schedule](#input_monthly_schedule)                                           | CRON expression for monthly backup schedule                                                                      | `string`      | `"cron(0 3 1 * ? *)"`    |    no    |
+| <a name="input_prefix"></a> [prefix](#input_prefix)                                                                         | Prefix for resources                                                                                             | `string`      | `"RRMS"`                 |    no    |
+| <a name="input_retention_days"></a> [retention_days](#input_retention_days)                                                 | Number of days to retain backups                                                                                 | `number`      | `30`                     |    no    |
+| <a name="input_target_tag_key"></a> [target_tag_key](#input_target_tag_key)                                                 | Tag key to identify resources for backup                                                                         | `string`      | `"RRMS-Backup"`          |    no    |
+| <a name="input_target_tag_value"></a> [target_tag_value](#input_target_tag_value)                                           | Tag value to identify resources for backup                                                                       | `string`      | `"true"`                 |    no    |
+| <a name="input_timezone"></a> [timezone](#input_timezone)                                                                   | Time zone for backup schedule (default is EST): See: https://en.wikipedia.org/wiki/List_of_tz_database_timezones | `string`      | `"EST5EDT"`              |    no    |
+| <a name="input_weekly_retention_days"></a> [weekly_retention_days](#input_weekly_retention_days)                            | Number of days to retain weekly backups (set to 0 to disable)                                                    | `number`      | `30`                     |    no    |
+| <a name="input_weekly_schedule"></a> [weekly_schedule](#input_weekly_schedule)                                              | CRON expression for weekly backup schedule                                                                       | `string`      | `"cron(0 2 ? * SAT *)"`  |    no    |
+| <a name="input_yearly_retention_days"></a> [yearly_retention_days](#input_yearly_retention_days)                            | Number of days to retain yearly backups (set to 0 to disable)                                                    | `number`      | `365`                    |    no    |
+| <a name="input_yearly_schedule"></a> [yearly_schedule](#input_yearly_schedule)                                              | CRON expression for yearly backup schedule                                                                       | `string`      | `"cron(0 4 1 1 ? *)"`    |    no    |
 
 ## Outputs
 
-| Name                 | Description                        |
-| -------------------- | ---------------------------------- |
-| backup_vault_arn     | ARN of the backup vault            |
-| backup_vault_id      | ID of the backup vault             |
-| backup_vault_region  | Region of the backup vault         |
-| backup_plan_id       | ID of the backup plan              |
-| backup_plan_arn      | ARN of the backup plan             |
-| backup_selection_id  | ID of the backup selection         |
-| backup_role_arn      | ARN of the IAM role for AWS Backup |
-| enabled_backup_rules | List of enabled backup rules       |
+| Name                                                                                         | Description                        |
+| -------------------------------------------------------------------------------------------- | ---------------------------------- |
+| <a name="output_backup_plan_arn"></a> [backup_plan_arn](#output_backup_plan_arn)             | ARN of the backup plan             |
+| <a name="output_backup_plan_id"></a> [backup_plan_id](#output_backup_plan_id)                | ID of the backup plan              |
+| <a name="output_backup_role_arn"></a> [backup_role_arn](#output_backup_role_arn)             | ARN of the IAM role for AWS Backup |
+| <a name="output_backup_selection_id"></a> [backup_selection_id](#output_backup_selection_id) | ID of the backup selection         |
+| <a name="output_backup_vault_arn"></a> [backup_vault_arn](#output_backup_vault_arn)          | ARN of the backup vault            |
+| <a name="output_backup_vault_id"></a> [backup_vault_id](#output_backup_vault_id)             | ID of the backup vault             |
+| <a name="output_backup_vault_region"></a> [backup_vault_region](#output_backup_vault_region) | Region of the backup vault         |
+
+## Resources
+
+| Name                                                                                                                                                   | Type     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| [aws_backup_plan.ami_backup_plan](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/backup_plan)                             | resource |
+| [aws_backup_selection.ami_selection](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/backup_selection)                     | resource |
+| [aws_backup_vault.ami_vault_cross_region](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/backup_vault)                    | resource |
+| [aws_backup_vault.ami_vault_primary](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/backup_vault)                         | resource |
+| [aws_iam_role.backup_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role)                                       | resource |
+| [aws_iam_role_policy.ami_backup_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy)                   | resource |
+| [aws_iam_role_policy.cross_region_backup_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy)          | resource |
+| [aws_iam_role_policy_attachment.backup_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+
+<!-- END_TF_DOCS -->
 
 ## Notes
 
@@ -237,13 +272,11 @@ module "ami_backups" {
 - For cross-region backups, ensure your AWS account has appropriate service limits in both regions.
 - Be cautious with hourly backups as they can increase storage costs significantly.
 
-## License
-
-MIT
-
 ## Versioning
 
-This module follows Semantic Versioning 2.0.0. Releases are tagged in Git and can be referenced as:
+This module follows Semantic versioning. Releases are tagged in Git and can be referenced as **ref=vX.X.X**
+
+Example of using a specific version with a reference to github repo and tag
 
 ```hcl
 module "aws_backup_ami" {
@@ -252,4 +285,4 @@ module "aws_backup_ami" {
 }
 ```
 
-For a full list of releases, see the [tags on this repository](https://github.com/redriver/terraform-aws-backup-ami/tags).
+For a full list of releases, see the [tags on this repository](https://github.com/redrivertech/tf-aws-backup-ami/tags).

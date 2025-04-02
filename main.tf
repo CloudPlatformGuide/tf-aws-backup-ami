@@ -56,7 +56,6 @@ resource "aws_backup_plan" "ami_backup_plan" {
       recovery_point_tags =  merge({
         iac_module_version = var.module_version
         backup_rule        = rule.value.rule_name
-        timestamp          = formatdate("YYYY-MM-DD'T'hh:mm:ssZ", timestamp())
         backup_type        = "ami"
         created_by         = "rrms-backup-ami"
       },

@@ -1,22 +1,22 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/26.1.1 Chrome/132.0.6834.210 Electron/34.3.3 Safari/537.36" version="26.1.1">
   <diagram id="Ht1M8jgEwFfnCIfOTk4-" name="AWS Backup Module">
-    <mxGraphModel dx="1350" dy="893" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1411" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="tTNgNXPODBoDEJARE-zh-42" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="450" y="150" width="500" height="490" as="geometry" />
+          <mxGeometry x="499" y="152" width="500" height="490" as="geometry" />
         </mxCell>
         <mxCell id="tTNgNXPODBoDEJARE-zh-41" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="tTNgNXPODBoDEJARE-zh-2" target="tTNgNXPODBoDEJARE-zh-3">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="700" y="240" />
-              <mxPoint x="700" y="240" />
+              <mxPoint x="749" y="242" />
+              <mxPoint x="749" y="242" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="tTNgNXPODBoDEJARE-zh-2" value="Primary Region" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;spacing=1;strokeWidth=2;" vertex="1" parent="1">
-          <mxGeometry x="90" y="118" width="600" height="542" as="geometry" />
+          <mxGeometry x="139" y="120" width="600" height="542" as="geometry" />
         </mxCell>
         <mxCell id="tTNgNXPODBoDEJARE-zh-37" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="tTNgNXPODBoDEJARE-zh-2" source="tTNgNXPODBoDEJARE-zh-33" target="tTNgNXPODBoDEJARE-zh-29">
           <mxGeometry relative="1" as="geometry" />
@@ -106,13 +106,13 @@
           <mxGeometry x="151" y="415.5" width="40" height="39" as="geometry" />
         </mxCell>
         <mxCell id="tTNgNXPODBoDEJARE-zh-3" value="Secondary Region (&lt;b&gt;Optiona&lt;/b&gt;l)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;strokeWidth=2;" vertex="1" parent="1">
-          <mxGeometry x="760" y="120" width="220" height="210" as="geometry" />
+          <mxGeometry x="809" y="120" width="220" height="210" as="geometry" />
         </mxCell>
         <mxCell id="tTNgNXPODBoDEJARE-zh-39" value="Backup Vault&amp;nbsp;&lt;div&gt;Secondary Region&lt;/div&gt;" style="sketch=0;outlineConnect=0;fontColor=light-dark(#FFFFFF,#FFFFFF);gradientColor=none;fillColor=#7AA116;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.aws_backup_vault_lock;" vertex="1" parent="tTNgNXPODBoDEJARE-zh-3">
           <mxGeometry x="90" y="64.5" width="58" height="58" as="geometry" />
         </mxCell>
         <mxCell id="tTNgNXPODBoDEJARE-zh-43" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;RRMS Infrastructure Module&amp;nbsp;&lt;/font&gt;&lt;div&gt;&lt;font&gt;(tf-aws-backup)&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;font-size: 13px;&quot;&gt;This module creates:&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font&gt;1) AWS Backup plan&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font&gt;2) IAM resources (policy &amp;amp; role)&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font&gt;3) Backup Rules&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font&gt;4) Backup Selection&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font&gt;5) Backup Vault&amp;nbsp; in the&amp;nbsp;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;Primary or Secondary&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;Region&lt;/span&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="720" y="460" width="210" height="30" as="geometry" />
+          <mxGeometry x="769" y="462" width="210" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

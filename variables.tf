@@ -84,7 +84,7 @@ variable "target_tag_value" {
 variable "backup_vault_name" {
   description = "Name of the backup vault"
   type        = string
-  default     = "ami-backup-vault"
+  default     = "rrms-ami-backup-vault"
 }
 
 variable "backup_vault_region" {
@@ -111,10 +111,10 @@ variable "copy_tags" {
   default     = true
 }
 
-variable "time_zone" {
-  description = "Time zone for backup schedule (default is EST): See: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones"
+variable "timezone" {
+  description = "Time zone for backup schedule (default is EST): See: https://en.wikipedia.org/wiki/List_of_tz_database_timezones"
   type        = string
-  default     = "EST"
+  default     = "EST5EDT" # Default: Eastern Standard Time (EST)
 }
 
 variable "backup_plan_name" {
@@ -145,35 +145,35 @@ locals {
       rule_name      = "hourly-ami-backup-rule"
       schedule       = var.hourly_schedule
       retention_days = var.hourly_retention_days
-      schedule_expression_timezone = var.time_zone
+      schedule_expression_timezone = var.timezone
     },
     daily = {
       enabled        = var.daily_retention_days > 0
       rule_name      = "daily-ami-backup-rule"
       schedule       = var.daily_schedule
       retention_days = var.daily_retention_days
-      schedule_expression_timezone = var.time_zone
+      schedule_expression_timezone = var.timezone
     },
     weekly = {
       enabled        = var.weekly_retention_days > 0
       rule_name      = "weekly-ami-backup-rule"
       schedule       = var.weekly_schedule
       retention_days = var.weekly_retention_days
-      schedule_expression_timezone = var.time_zone
+      schedule_expression_timezone = var.timezone
     },
     monthly = {
       enabled        = var.monthly_retention_days > 0
       rule_name      = "monthly-ami-backup-rule"
       schedule       = var.monthly_schedule
       retention_days = var.monthly_retention_days
-      schedule_expression_timezone = var.time_zone
+      schedule_expression_timezone = var.timezone
     },
     yearly = {
       enabled        = var.yearly_retention_days > 0
       rule_name      = "yearly-ami-backup-rule"
       schedule       = var.yearly_schedule
       retention_days = var.yearly_retention_days
-      schedule_expression_timezone = var.time_zone
+      schedule_expression_timezone = var.timezone
     }
   }
 
