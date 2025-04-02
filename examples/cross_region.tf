@@ -20,7 +20,7 @@ module "ami_backups" {
   }
   
   # Enable cross-region backup
-  #enable_cross_region_backup = true
-  #backup_vault_region       = "us-west-2"  # Assuming primary is in a different region
+  # enable_cross_region_backup = true
+  # backup_vault_region       = "us-west-2"  # Assuming primary is in a different region
   
 }
