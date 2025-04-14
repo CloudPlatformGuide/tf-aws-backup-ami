@@ -8,8 +8,6 @@
 
 ## Note: The backup vault in the primary region is created using the default provider
 resource "aws_backup_vault" "ami_vault_primary" {
-  count = local.use_cross_region ? 0 : 1
-
   provider = aws.primary
   name     = var.backup_vault_name
 
@@ -23,7 +21,7 @@ resource "aws_backup_vault" "ami_vault_primary" {
 resource "aws_backup_vault" "ami_vault_cross_region" {
   count = local.use_cross_region ? 1 : 0
 
-  provider = aws.backup_region
+  provider = aws.secondary
   name     = var.backup_vault_name
 
   tags = {
@@ -45,7 +43,7 @@ resource "aws_backup_plan" "ami_backup_plan" {
 
     content {
       rule_name         = rule.value.rule_name
-      target_vault_name = local.use_cross_region ? aws_backup_vault.ami_vault_cross_region[0].name : aws_backup_vault.ami_vault_primary[0].name
+      target_vault_name = aws_backup_vault.ami_vault_primary.name
       schedule          = rule.value.schedule
       schedule_expression_timezone = rule.value.schedule_expression_timezone
 

@@ -16,10 +16,6 @@ A Terraform module for creating and managing AWS Backup plans specifically for E
 - Cross-region backup support for disaster recovery scenarios
 - Proper IAM permissions configuration
 
-## Architecture
-
-![AWS Backup AMI Module Architecture](./diagram.png)
-
 ## Usage (see examples directory for tested examples)
 
 ### Basic Usage (Same Region)

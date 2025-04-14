@@ -87,12 +87,6 @@ variable "backup_vault_name" {
   default     = "rrms-ami-backup-vault"
 }
 
-variable "backup_vault_region" {
-  description = "Region for the backup vault (for cross-region backup)"
-  type        = string
-  default     = null # Defaults to same region as primary resources
-}
-
 variable "enable_cross_region_backup" {
   description = "Whether to enable cross-region backup"
   type        = bool
@@ -137,7 +131,7 @@ variable "module_version" {
 
 locals {
   # Determine which provider to use based on whether cross-region backup is enabled
-  use_cross_region = var.enable_cross_region_backup && var.backup_vault_region != null
+  use_cross_region = var.enable_cross_region_backup
   # Rule configurations
   backup_rules = {
     hourly = {
