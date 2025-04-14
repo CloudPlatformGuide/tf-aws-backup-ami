@@ -16,6 +16,21 @@ A Terraform module for creating and managing AWS Backup plans specifically for E
 - Cross-region backup support for disaster recovery scenarios
 - Proper IAM permissions configuration
 
+## Requirements
+
+- Must create a _backup vault_ in the target region before using this module. To ensure the backup vault is not accidentaly deleted, it should be created outside of this module.
+- If using cross-region backup, a _backup vault_ must be created in both the deployed region and the cross-region backup region.
+
+Note: AWS CLI command to create a backup vault:
+
+```bash
+aws backup create-backup-vault \
+    --backup-vault-name "rrms-ami-backup-vault" \
+    --encryption-key-arn "arn:aws:kms:region:account-id:key/key-id" \
+    --tags Name="rrms-ami-backup-vault" \
+    --region us-east-1
+```
+
 ## Usage (see examples directory for tested examples)
 
 ### Basic Usage (Same Region)

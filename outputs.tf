@@ -4,23 +4,7 @@
 
 output "cross_region_backup_vault_arn" {
   description = "ARN of the cross region backup vault"
-  value       = local.use_cross_region ? aws_backup_vault.ami_vault_cross_region[0].arn : null
-}
-
-output "cross_region_backup_vault_id" {
-  description = "ID of the cross region backup vault"
-  value       = local.use_cross_region ? aws_backup_vault.ami_vault_cross_region[0].id : null
-}
-
-
-output "backup_vault_arn" {
-  description = "ARN of the primary backup vault"
-  value       = aws_backup_vault.ami_vault_primary.arn
-}
-
-output "backup_vault_id" {
-  description = "ID of the backup vault"
-  value       = aws_backup_vault.ami_vault_primary.id
+  value       = local.use_cross_region ? "arn:aws:backup:${var.backup_vault_cross_region}:${data.aws_caller_identity.current.account_id}:backup-vault:${var.backup_vault_name}" : null
 }
 
 output "backup_plan_id" {
@@ -41,4 +25,20 @@ output "backup_selection_id" {
 output "backup_role_arn" {
   description = "ARN of the IAM role for AWS Backup"
   value       = aws_iam_role.backup_role.arn
+}
+
+output "current_number_of_recovery_points" {
+  description = "Current number of recovery points in the backup vault"
+  value       = data.aws_backup_vault.backup.recovery_points
+}
+
+output "backup_vault_arn" {
+  description = "ARN of the backup vault"
+  value       = data.aws_backup_vault.backup.arn
+}
+
+output "backup_valut_kms_key_used" {
+  description = "KMS key used for the backup vault"
+  value       = data.aws_backup_vault.backup.kms_key_arn
+
 }

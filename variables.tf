@@ -93,6 +93,12 @@ variable "enable_cross_region_backup" {
   default     = false
 }
 
+variable "backup_vault_cross_region" {
+  description = "Region for the backup vault (used only if cross-region backup is enabled)"
+  type        = string
+  default     = "us-east-2"
+}
+
 variable "retention_days" {
   description = "Number of days to retain backups"
   type        = number
@@ -135,38 +141,38 @@ locals {
   # Rule configurations
   backup_rules = {
     hourly = {
-      enabled        = var.hourly_retention_days > 0
-      rule_name      = "hourly-ami-backup-rule"
-      schedule       = var.hourly_schedule
-      retention_days = var.hourly_retention_days
+      enabled                      = var.hourly_retention_days > 0
+      rule_name                    = "hourly-ami-backup-rule"
+      schedule                     = var.hourly_schedule
+      retention_days               = var.hourly_retention_days
       schedule_expression_timezone = var.timezone
     },
     daily = {
-      enabled        = var.daily_retention_days > 0
-      rule_name      = "daily-ami-backup-rule"
-      schedule       = var.daily_schedule
-      retention_days = var.daily_retention_days
+      enabled                      = var.daily_retention_days > 0
+      rule_name                    = "daily-ami-backup-rule"
+      schedule                     = var.daily_schedule
+      retention_days               = var.daily_retention_days
       schedule_expression_timezone = var.timezone
     },
     weekly = {
-      enabled        = var.weekly_retention_days > 0
-      rule_name      = "weekly-ami-backup-rule"
-      schedule       = var.weekly_schedule
-      retention_days = var.weekly_retention_days
+      enabled                      = var.weekly_retention_days > 0
+      rule_name                    = "weekly-ami-backup-rule"
+      schedule                     = var.weekly_schedule
+      retention_days               = var.weekly_retention_days
       schedule_expression_timezone = var.timezone
     },
     monthly = {
-      enabled        = var.monthly_retention_days > 0
-      rule_name      = "monthly-ami-backup-rule"
-      schedule       = var.monthly_schedule
-      retention_days = var.monthly_retention_days
+      enabled                      = var.monthly_retention_days > 0
+      rule_name                    = "monthly-ami-backup-rule"
+      schedule                     = var.monthly_schedule
+      retention_days               = var.monthly_retention_days
       schedule_expression_timezone = var.timezone
     },
     yearly = {
-      enabled        = var.yearly_retention_days > 0
-      rule_name      = "yearly-ami-backup-rule"
-      schedule       = var.yearly_schedule
-      retention_days = var.yearly_retention_days
+      enabled                      = var.yearly_retention_days > 0
+      rule_name                    = "yearly-ami-backup-rule"
+      schedule                     = var.yearly_schedule
+      retention_days               = var.yearly_retention_days
       schedule_expression_timezone = var.timezone
     }
   }
@@ -175,7 +181,6 @@ locals {
   enabled_rules = {
     for k, v in local.backup_rules : k => v if v.enabled
   }
-
 
 }
 
