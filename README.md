@@ -307,3 +307,36 @@ module "aws_backup_ami" {
 ```
 
 For a full list of releases, see the [tags on this repository](https://github.com/redrivertech/tf-aws-backup-ami/tags).
+
+## FAQ
+
+I want to to use a different tag for hourly vs daily vs weekly backups. How can I do this?
+Currently the module only supports a single tag for all backups. This allows for simplified module code (i.e. no need to create multiple backup plans and rules). If you want to use a different tag for hourly vs daily vs weekly backups, you can create a new instance of the module for each backup plan. Just turn off the frequency in the new instance and set the tag to the desired value. This will create a new backup plan and rule for the new tag.
+
+### Example:
+
+```hcl
+module "ami_backups_hourly_only" {
+  source = "../"
+  # Set the tag for hourly backups
+  target_tag_key   = "Hourly-Backup"
+  target_tag_value = "true"
+  backup_vault_name = "rrms-backup-vault"
+  daily_rentention_days = 0 # Disable daily backups
+  weekly_retention_days = 0 # Disable weekly backups
+  monthly_retention_days = 0 # Disable monthly backups
+  yearly_retention_days = 0 # Disable yearly backups
+}
+
+module "ami_backups_daily_only" {
+  source = "../"
+  # Set the tag for daily backups
+  target_tag_key   = "Daily-Backup"
+  target_tag_value = "true"
+  backup_vault_name = "rrms-backup-vault"
+  hourly_retention_days  = 0 # Disable hourly backups
+  weekly_retention_days = 0 # Disable weekly backups
+  monthly_retention_days = 0 # Disable monthly backups
+  yearly_retention_days = 0 # Disable yearly backups
+}
+```
