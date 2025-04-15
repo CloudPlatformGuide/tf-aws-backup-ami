@@ -2,6 +2,16 @@
 
 A Terraform module for creating and managing AWS Backup plans specifically for EC2 instances and their AMIs, with support for multiple backup schedules and cross-region backup capabilities.
 
+## AWS MSP Requirement:
+
+This module helps achieve the following AWS Managed Service Provider (MSP) requirements:
+OPS-015 - Disaster Recovery (Technical Validation):
+AWS Partner must implement automated backups for all customer workloads and infrastructure against each workload's predefined recovery time objective (RTO) and recovery point objective (RPO). Evidence must include example backup jobs and recovery tests for AWS services used in customer solutions, evaluated against defined RTO and RPO.
+
+## Red River Cloud Foundations Services:
+
+This module is part of the Red River Cloud Foundations Services. Data Protection is listed as a core component of Cloud Foundations managed services for both AWS and Azure. It includes "Cloud backup w/regular snapshot backups for point-in-time recovery & file level restores."
+
 ## Features
 
 - Multiple backup frequency options:
