@@ -55,7 +55,7 @@ resource "aws_backup_plan" "ami_backup_plan" {
 
 resource "aws_backup_selection" "ami_selection" {
   name         = "${var.prefix}-ami-backup-selection"
-  iam_role_arn = aws_iam_role.backup_role.arn
+  iam_role_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.backup_iam_role_name}"
   plan_id      = aws_backup_plan.ami_backup_plan.id
 
   selection_tag {
@@ -70,8 +70,8 @@ resource "aws_backup_selection" "ami_selection" {
 ################################################################################
 
 resource "aws_iam_role" "backup_role" {
-  name = "${var.prefix}-aws-backup-ami-role"
-
+  count = var.create_new_iam_resources ? 1 : 0
+  name = var.backup_iam_role_name
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -87,13 +87,15 @@ resource "aws_iam_role" "backup_role" {
 }
 
 resource "aws_iam_role_policy_attachment" "backup_policy" {
+  count = var.create_new_iam_resources ? 1 : 0
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
-  role       = aws_iam_role.backup_role.name
+  role       = aws_iam_role.backup_role[0].name
 }
 
 resource "aws_iam_role_policy" "ami_backup_policy" {
-  name = "${var.prefix}-ami-backup-policy"
-  role = aws_iam_role.backup_role.id
+  count = var.create_new_iam_resources ? 1 : 0
+  name = "${var.prefix}-aws-backup-ami-policy"
+  role = aws_iam_role.backup_role[0].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -128,9 +130,9 @@ resource "aws_iam_role_policy" "ami_backup_policy" {
 
 # Add cross-region backup permissions if enabled
 resource "aws_iam_role_policy" "cross_region_backup_policy" {
-  count = local.use_cross_region ? 1 : 0
+  count = local.use_cross_region &&  var.create_new_iam_resources ? 1 : 0
   name  = "${var.prefix}-cross-region-backup-policy"
-  role  = aws_iam_role.backup_role.id
+  role  = aws_iam_role.backup_role[0].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [

@@ -1,6 +1,6 @@
 # AWS Backup Module for AMIs
 
-A Terraform module for creating and managing AWS Backup plans specifically for EC2 instances and their AMIs, with support for multiple backup schedules and cross-region backup capabilities.
+A Terraform module for creating and managing AWS Backup plans specifically for EC2 instances and their AMIs (includes snapshots of attached EBS Volumes) with support for multiple backup schedules (hourly, daily, weekly, monthly and yearly) and cross-region backup capabilities.
 
 ## AWS MSP Requirement:
 
@@ -310,10 +310,10 @@ For a full list of releases, see the [tags on this repository](https://github.co
 
 ## FAQ
 
-I want to to use a different tag for hourly vs daily vs weekly backups. How can I do this?
-Currently the module only supports a single tag for all backups. This allows for simplified module code (i.e. no need to create multiple backup plans and rules). If you want to use a different tag for hourly vs daily vs weekly backups, you can create a new instance of the module for each backup plan. Just turn off the frequency in the new instance and set the tag to the desired value. This will create a new backup plan and rule for the new tag.
+1. I want to to use a different tag for hourly vs daily vs weekly backups. How can I do this?
+   Currently the module only supports a single tag for all backups. This allows for simplified module code (i.e. no need to create multiple backup plans and rules). If you want to use a different tag for hourly vs daily vs weekly backups, you can create a new instance of the module for each backup plan. Just turn off the frequency in the new instance and set the tag to the desired value. This will create a new backup plan and rule for the new tag.
 
-### Example:
+`### Example 1: Uses two instances of the module to create two backup plans:
 
 ```hcl
 module "ami_backups_hourly_only" {
@@ -340,3 +340,49 @@ module "ami_backups_daily_only" {
   yearly_retention_days = 0 # Disable yearly backups
 }
 ```
+
+#### Example 2: Uses a list of objects and the count key word on the module reference to create multiple backup plans:
+
+    ```hcl
+    variable "backup_plans" {
+      type = list(object({
+        name            = string
+        target_tag_key  = string
+        target_tag_value = string
+        backup_vault_name = string
+        retention_days   = number
+      }))
+      default = [
+        {
+          name            = "hourly-backup"
+          target_tag_key  = "Hourly-Backup"
+          target_tag_value = "true"
+          backup_vault_name = "rrms-backup-vault"
+          retention_days   = 1
+          ...
+        },
+        {
+          name            = "daily-backup"
+          target_tag_key  = "Daily-Backup"
+          target_tag_value = "true"
+          backup_vault_name = "rrms-backup-vault"
+          retention_days   = 7
+          ....
+        }
+      ]
+    }
+
+    # Use the count keyword to create multiple instances of the module
+    # This will create a backup plan for each item in the default values for the backup_plans list of objects
+
+    module "ami_backups" {
+      source = "../"
+      count = length(var.backup_plans)
+      backup_plan_name = var.backup_plans[count.index].name
+      target_tag_key   = var.backup_plans[count.index].target_tag_key
+      target_tag_value = var.backup_plans[count.index].target_tag_value
+      backup_vault_name = var.backup_plans[count.index].backup_vault_name
+      retention_days   = var.backup_plans[count.index].retention_days
+      ...
+    }
+    ```

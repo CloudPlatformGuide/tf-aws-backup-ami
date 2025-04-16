@@ -63,6 +63,8 @@ variable "yearly_schedule" {
   default     = "cron(0 4 1 1 ? *)" # Default: 4 AM on January 1st of each year (4:00 AM (4:00) Eastern Daylight Time =  8:00 AM (8:00) UTC)
 }
 
+## Backup tag variables
+
 variable "target_tag_key" {
   description = "Tag key to identify resources for backup"
   type        = string
@@ -80,13 +82,36 @@ variable "target_tag_value" {
   type        = string
   default     = "true"
 }
+variable "copy_tags" {
+  description = "Whether to copy tags from source resource to backup"
+  type        = bool
+  default     = true
+}
 
+# Backup name variables
 variable "backup_vault_name" {
   description = "Name of the backup vault"
   type        = string
   default     = "rrms-ami-backup-vault"
 }
+variable "backup_plan_name" {
+  description = "Name for the backup plan"
+  type        = string
+  default     = "RRMS-ami-backup-plan"
+}
+variable "backup_iam_role_name" {
+  description = "Name of the IAM role for backup"
+  type        = string
+  default     = "rrms-backup-role"
+}
 
+variable "create_new_iam_resources" {
+  description = "Whether to create a new IAM role for backup or lookup an existing one from the backup_iam_role_name variable"
+  type = bool
+  default = false
+}
+
+# Backup vault cross-region variables
 variable "enable_cross_region_backup" {
   description = "Whether to enable cross-region backup"
   type        = bool
@@ -99,28 +124,12 @@ variable "backup_vault_cross_region" {
   default     = "us-east-2"
 }
 
-variable "retention_days" {
-  description = "Number of days to retain backups"
-  type        = number
-  default     = 30
-}
-
-variable "copy_tags" {
-  description = "Whether to copy tags from source resource to backup"
-  type        = bool
-  default     = true
-}
+# Other variables
 
 variable "timezone" {
   description = "Time zone for backup schedule (default is EST): See: https://en.wikipedia.org/wiki/List_of_tz_database_timezones"
   type        = string
   default     = "EST5EDT" # Default: Eastern Standard Time (EST)
-}
-
-variable "backup_plan_name" {
-  description = "Name for the backup plan"
-  type        = string
-  default     = "RRMS-ami-backup-plan"
 }
 
 variable "prefix" {

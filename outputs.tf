@@ -24,7 +24,7 @@ output "backup_selection_id" {
 
 output "backup_role_arn" {
   description = "ARN of the IAM role for AWS Backup"
-  value       = aws_iam_role.backup_role.arn
+  value       = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.backup_iam_role_name}"
 }
 
 output "current_number_of_recovery_points" {
