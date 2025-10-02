@@ -2,16 +2,6 @@
 
 A Terraform module for creating and managing AWS Backup plans specifically for EC2 instances and their AMIs (includes snapshots of attached EBS Volumes) with support for multiple backup schedules (hourly, daily, weekly, monthly and yearly) and cross-region backup capabilities.
 
-## AWS MSP Requirement:
-
-This module helps achieve the following AWS Managed Service Provider (MSP) requirements:
-OPS-015 - Disaster Recovery (Technical Validation):
-AWS Partner must implement automated backups for all customer workloads and infrastructure against each workload's predefined recovery time objective (RTO) and recovery point objective (RPO). Evidence must include example backup jobs and recovery tests for AWS services used in customer solutions, evaluated against defined RTO and RPO.
-
-## Red River Cloud Foundations Services:
-
-This module is part of the Red River Cloud Foundations Services. Data Protection is listed as a core component of Cloud Foundations managed services for both AWS and Azure. It includes "Cloud backup w/regular snapshot backups for point-in-time recovery & file level restores."
-
 ## Features
 
 - Multiple backup frequency options:
@@ -35,9 +25,9 @@ Note: AWS CLI command to create a backup vault:
 
 ```bash
 aws backup create-backup-vault \
-    --backup-vault-name "rrms-ami-backup-vault" \
+    --backup-vault-name "example-ami-backup-vault" \
     --encryption-key-arn "arn:aws:kms:region:account-id:key/key-id" \
-    --tags Name="rrms-ami-backup-vault" \
+    --tags Name="example-ami-backup-vault" \
     --region us-east-1
 ```
 
@@ -301,12 +291,12 @@ Example of using a specific version with a reference to github repo and tag
 
 ```hcl
 module "aws_backup_ami" {
-  source = "git::https://github.com/redrivertech/terraform-aws-backup-ami.git?ref=v1.0.0"
+  source = "git::https://github.com/<organization>/terraform-aws-backup-ami.git?ref=v1.0.0"
   # ...
 }
 ```
 
-For a full list of releases, see the [tags on this repository](https://github.com/redrivertech/tf-aws-backup-ami/tags).
+For a full list of releases, see the [tags on this repository](https://github.com/<organization>/tf-aws-backup-ami/tags).
 
 ## FAQ
 
@@ -321,7 +311,7 @@ module "ami_backups_hourly_only" {
   # Set the tag for hourly backups
   target_tag_key   = "Hourly-Backup"
   target_tag_value = "true"
-  backup_vault_name = "rrms-backup-vault"
+  backup_vault_name = "example-backup-vault"
   daily_rentention_days = 0 # Disable daily backups
   weekly_retention_days = 0 # Disable weekly backups
   monthly_retention_days = 0 # Disable monthly backups
@@ -333,7 +323,7 @@ module "ami_backups_daily_only" {
   # Set the tag for daily backups
   target_tag_key   = "Daily-Backup"
   target_tag_value = "true"
-  backup_vault_name = "rrms-backup-vault"
+  backup_vault_name = "example-backup-vault"
   hourly_retention_days  = 0 # Disable hourly backups
   weekly_retention_days = 0 # Disable weekly backups
   monthly_retention_days = 0 # Disable monthly backups
@@ -357,7 +347,7 @@ module "ami_backups_daily_only" {
           name            = "hourly-backup"
           target_tag_key  = "Hourly-Backup"
           target_tag_value = "true"
-          backup_vault_name = "rrms-backup-vault"
+          backup_vault_name = "example-backup-vault"
           retention_days   = 1
           ...
         },
@@ -365,7 +355,7 @@ module "ami_backups_daily_only" {
           name            = "daily-backup"
           target_tag_key  = "Daily-Backup"
           target_tag_value = "true"
-          backup_vault_name = "rrms-backup-vault"
+          backup_vault_name = "example-backup-vault"
           retention_days   = 7
           ....
         }
