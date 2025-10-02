@@ -31,14 +31,14 @@
 #   # Default is a single object and will create a single backup plan. To create multiple backup plans, add more objects to the list in a specific organizations TFVars file.
 #   default = [{
 #     vault_name                     = "rrms-ami-backup-vault"
-#     plan_name                      = "RRMS-ami-backup-plan"
+#     plan_name                      = "ContactCenter-ami-backup-plan"
 #     # This will be used to create the IAM role for the backup plan
 #     backup_iam_role_name = "rrms-backup-role"
 #     create_new_iam_resources       = true
-#     prefix                         = "RRMS"
+#     prefix                         = "ContactCenter"
 #     timezone                       = "EST5EDT"
 #     copy_tags                      = true
-#     target_tag_key                 = "RRMS-Backup"
+#     target_tag_key                 = "ContactCenter-Backup"
 #     target_tag_value               = "true"
 #     hourly_retention_days          = 1
 #     daily_retention_days           = 7
@@ -56,14 +56,14 @@
 #     },
 #     {
 #       vault_name                     = "rrms-ami-backup-vault"
-#       plan_name                      = "RRMS-ami-backup-plan-hour-rpo"
+#       plan_name                      = "ContactCenter-ami-backup-plan-hour-rpo"
 #       # This will be used to select the IAM role for the backup plan, not create it as create_new_iam_resources is false
 #       backup_iam_role_name           = "rrms-backup-role"
 #       create_new_iam_resources       = false
-#       prefix                         = "RRMS"
+#       prefix                         = "ContactCenter"
 #       timezone                       = "EST5EDT"
 #       copy_tags                      = true
-#       target_tag_key                 = "RRMS-Backup-hour-rpo"
+#       target_tag_key                 = "ContactCenter-Backup-hour-rpo"
 #       target_tag_value               = "true"
 #       hourly_retention_days          = 2
 #       daily_retention_days           = 0 # Disabled
@@ -102,7 +102,7 @@
 #   # If false, the module will use the IAM resources created by the first backup plan
 #   backup_iam_role_name = var.backup_config[count.index].backup_iam_role_name
 #   create_new_iam_resources = var.backup_config[count.index].create_new_iam_resources
- 
+
 #   prefix            = var.backup_config[count.index].prefix
 
 #   timezone = var.backup_config[count.index].timezone
